@@ -18,13 +18,25 @@ LINE = (
 )
 
 
+def validate(line: str) -> None:
+    """Fail loudly if the entry breaks any gate rule.
+
+    Rules: a single plain-text line, 1-180 characters, no leading or
+    trailing whitespace, no tabs or double spaces, and it must anchor
+    the prediction in 2030 so the joke cannot drift off-brief.
+    """
+    assert "\n" not in line and "\r" not in line, "entry must be a single line"
+    assert 1 <= len(line) <= 180, f"entry must be 1-180 characters, got {len(line)}"
+    assert line.strip(), "entry must not be only whitespace"
+    assert line == line.strip(), "entry must not have leading/trailing whitespace"
+    assert "\t" not in line and "  " not in line, "entry must use single spaces"
+    assert "2030" in line, "entry must mention 2030"
+
+
 def main() -> int:
     output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/output/entry.txt")
 
-    # Gate validation: one line, 1-180 characters, not only whitespace.
-    assert "\n" not in LINE and "\r" not in LINE, "entry must be a single line"
-    assert 1 <= len(LINE) <= 180, f"entry must be 1-180 characters, got {len(LINE)}"
-    assert LINE.strip(), "entry must not be only whitespace"
+    validate(LINE)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(LINE + "\n", encoding="utf-8")
